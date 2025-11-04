@@ -1,0 +1,83 @@
+import java.util.ArrayList;
+import java.util.List;
+
+// Model class
+class User {
+    int id;
+    String name;
+    String email;
+    User(int id,String name,String email){
+        this.id=id;
+        this.name=name;
+        this.email=email;
+    }
+}
+
+// DAO interface
+interface UserDAO {
+    void create(User u);
+    User read(int id);
+    void update(int id, String newName, String newEmail);
+    void delete(int id);
+}
+
+// DAO implementation class
+class UserDAOImpl implements UserDAO {
+
+    private List<User> db = new ArrayList<>();  // memory DB
+
+    @Override
+    public void create(User u) {
+        db.add(u);
+        System.out.println("User saved");
+    }
+
+    @Override
+    public User read(int id) {
+        for(User u:db){
+            if(u.id==id) return u;
+        }
+        return null;
+    }
+
+    @Override
+    public void update(int id,String newName,String newEmail){
+        for(User u:db){
+            if(u.id==id){
+                u.name = newName;
+                u.email = newEmail;
+                System.out.println("User updated");
+                return;
+            }
+        }
+        System.out.println("User not found");
+    }
+
+    @Override
+    public void delete(int id){
+        db.removeIf(u -> u.id==id);
+        System.out.println("User deleted");
+    }
+}
+
+// Dependency Injection Example
+public class Main {
+    public static void main(String[] args) {
+
+        UserDAO dao = new UserDAOImpl(); // DI
+
+        // CREATE
+        dao.create(new User(1,"Rahul","rahul@gmail.com"));
+        dao.create(new User(2,"Amit","amit@gmail.com"));
+
+        // READ
+        User u = dao.read(1);
+        System.out.println("Read User: "+u.name+" - "+u.email);
+
+        // UPDATE
+        dao.update(2,"Amit Sharma","amit.sharma@gmail.com");
+
+        // DELETE
+        dao.delete(1);
+    }
+}
